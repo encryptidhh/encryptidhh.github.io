@@ -1,26 +1,27 @@
 // Honorable Hummingbird site scripts.
 // Feature 1: slideshow (home). Feature 2: product filter (products).
-// Feature 3: live "open now" status (hours). Shared header/footer load on every page.
+// Feature 3: live "open now" status (hours). Feature 4: light/dark theme toggle (every page).
+// The header and footer are loaded by HTMLInclude (scripts/HTMLInclude.min.js).
 // No classes or ids are used; elements are found with data- attributes
 // (Source: MDN, data-* attributes
 // https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/Use_data_attributes).
 
-// --- Components: replaces each [data-include] placeholder with its file -----
-// Source: MDN, "Using the Fetch API"
-// https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
-// Note: fetch() needs a web server (e.g. VS Code Live Server), not file://.
-async function loadComponent(placeholder) {
-  const filePath = placeholder.dataset.include;
-  try {
-    const response = await fetch(filePath);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    // outerHTML swaps the empty placeholder for the component's own header/footer
-    // element, so the page never ends up with a header inside a header.
-    placeholder.outerHTML = await response.text();
-  } catch (error) {
-    placeholder.textContent = "Sorry, this section could not be loaded.";
-    console.error(`Could not load ${filePath}:`, error);
+// --- Waiting for the header -------------------------------------------------
+// HTMLInclude adds the header after the page loads, so this watches the body
+// and runs the callback once the nav has arrived.
+// Source: MDN, MutationObserver https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver
+function whenHeaderLoaded(callback) {
+  if (document.querySelector("header nav")) {
+    callback();
+    return;
   }
+  const observer = new MutationObserver(() => {
+    if (document.querySelector("header nav")) {
+      observer.disconnect();
+      callback();
+    }
+  });
+  observer.observe(document.body, { childList: true });
 }
 
 // Marks the nav link for the current page so visitors know where they are.
@@ -31,11 +32,60 @@ function markCurrentPage() {
   if (link) link.setAttribute("aria-current", "page");
 }
 
+// --- Feature 4: light/dark theme toggle --------------------------------------
+// The choice is saved in localStorage so it carries across pages; storage can
+// be blocked (e.g. private windows), so reads and writes are wrapped in try/catch.
+// Sources: MDN, Window.localStorage https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
+// MDN, Window.matchMedia https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia
+const themeStorageKey = "hummingbird-theme";
+
+function readSavedTheme() {
+  try {
+    return localStorage.getItem(themeStorageKey);
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveTheme(theme) {
+  try {
+    localStorage.setItem(themeStorageKey, theme);
+  } catch (error) {
+    // Storage unavailable: the theme still changes for this page.
+  }
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  const toggle = document.querySelector("[data-theme-toggle]");
+  if (toggle) {
+    toggle.textContent = theme === "dark" ? "Turn the lights on" : "Turn the lights off";
+  }
+}
+
+function startingTheme() {
+  const saved = readSavedTheme();
+  if (saved === "light" || saved === "dark") return saved;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+// One click listener on the document works even before the header button exists.
+// Source: MDN, Element.closest() https://developer.mozilla.org/en-US/docs/Web/API/Element/closest
+function initThemeToggle() {
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-theme-toggle]")) return;
+    const currentTheme = document.documentElement.getAttribute("data-theme");
+    const nextTheme = currentTheme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+    saveTheme(nextTheme);
+  });
+}
+
 // --- Feature 1: slideshow (placehold.co images, swap in real photos later) --
 const slides = [
-  { src: "https://placehold.co/800x450/1A1A3E/F4AC32/png?text=Pendant+Lights", alt: "Placeholder: pendant lights hanging over a workbench", caption: "Pendant lights, approved for kitchens." },
-  { src: "https://placehold.co/800x450/1A1A3E/F4AC32/png?text=Workshop+Tools", alt: "Placeholder: hand tools on a pegboard", caption: "Hand tools, ruled fit for the workshop." },
-  { src: "https://placehold.co/800x450/1A1A3E/F4AC32/png?text=LED+Bulbs", alt: "Placeholder: a display of LED bulbs", caption: "LED bulbs in every shade of warm." }
+  { src: "https://placehold.co/800x450/02020B/FFD60A/png?text=Pendant+Lights", alt: "Placeholder: pendant lights hanging over a workbench", caption: "Pendant lights, approved for kitchens." },
+  { src: "https://placehold.co/800x450/02020B/FFD60A/png?text=Workshop+Tools", alt: "Placeholder: hand tools on a pegboard", caption: "Hand tools, ruled fit for the workshop." },
+  { src: "https://placehold.co/800x450/02020B/FFD60A/png?text=LED+Bulbs", alt: "Placeholder: a display of LED bulbs", caption: "LED bulbs in every shade of warm." }
 ];
 
 function initSlideshow() {
@@ -53,8 +103,8 @@ function initSlideshow() {
     caption.textContent = slides[slideIndex].caption;
   }
 
-  slideshow.querySelector('[data-slide="previous"]').addEventListener("click", () => showSlide(slideIndex - 1));
-  slideshow.querySelector('[data-slide="next"]').addEventListener("click", () => showSlide(slideIndex + 1));
+  document.querySelector('[data-slide="previous"]').addEventListener("click", () => showSlide(slideIndex - 1));
+  document.querySelector('[data-slide="next"]').addEventListener("click", () => showSlide(slideIndex + 1));
 }
 
 // --- Feature 2: product filter ---------------------------------------------
@@ -93,11 +143,16 @@ function initOpenStatus() {
 }
 
 // --- Start-up ---------------------------------------------------------------
-document.addEventListener("DOMContentLoaded", async () => {
-  const placeholders = document.querySelectorAll("[data-include]");
-  await Promise.all(Array.from(placeholders, loadComponent));
-  markCurrentPage();
+// The theme is applied straight away so the page doesn't flash the wrong colors.
+applyTheme(startingTheme());
+initThemeToggle();
+
+document.addEventListener("DOMContentLoaded", () => {
   initSlideshow();
   initProductFilter();
   initOpenStatus();
+  whenHeaderLoaded(() => {
+    markCurrentPage();
+    applyTheme(document.documentElement.getAttribute("data-theme"));
+  });
 });

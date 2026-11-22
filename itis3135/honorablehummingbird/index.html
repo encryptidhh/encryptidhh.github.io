@@ -15,20 +15,22 @@
   <script src="https://lint.page/kit/4d0fe3.js" crossorigin="anonymous"></script>
 </head>
 <body>
+<!-- div: empty placeholder that HTMLInclude swaps for components/header.html -->
 <div data-include="components/header.html"></div>
 <main>
 <h2>The Lights Are On</h2>
 <p>The Honorable Hummingbird has presided over our shop since opening day, hovering above the lamp aisle and ruling firmly on every flickering bulb. We supply lighting and hardware to homeowners, contractors and anyone with a dark hallway and a stripped screw.</p>
 <p>Step inside for fixtures, bulbs, fasteners, tools and plain-spoken advice. Browse the gallery below for a look at what the Honorable has approved this season.</p>
 <figure data-slideshow>
-  <img src="https://placehold.co/800x450/1A1A3E/F4AC32/png?text=Pendant+Lights" width="800" height="450" alt="Placeholder: pendant lights hanging over a workbench">
+  <img src="https://placehold.co/800x450/02020B/FFD60A/png?text=Pendant+Lights" width="800" height="450" alt="Placeholder: pendant lights hanging over a workbench">
   <figcaption aria-live="polite">Pendant lights, approved for kitchens.</figcaption>
-  <p>
-    <button type="button" data-slide="previous">Previous</button>
-    <button type="button" data-slide="next">Next</button>
-  </p>
 </figure>
+<p role="group" aria-label="Slideshow controls">
+  <button type="button" data-slide="previous">Previous</button>
+  <button type="button" data-slide="next">Next</button>
+</p>
 </main>
+<!-- div: empty placeholder that HTMLInclude swaps for components/footer.html -->
 <div data-include="components/footer.html"></div>
 <script src="scripts/HTMLInclude.min.js"></script>
 <script src="https://divonbriesen.github.io/teaching/tools/standards-check.js" defer></script>
