@@ -83,9 +83,9 @@ function initThemeToggle() {
 
 // --- Feature 1: slideshow (placehold.co images, swap in real photos later) --
 const slides = [
-  { src: "https://placehold.co/800x450/02020B/FFD60A/png?text=Pendant+Lights", alt: "Placeholder: pendant lights hanging over a workbench", caption: "Pendant lights, approved for kitchens." },
-  { src: "https://placehold.co/800x450/02020B/FFD60A/png?text=Workshop+Tools", alt: "Placeholder: hand tools on a pegboard", caption: "Hand tools, ruled fit for the workshop." },
-  { src: "https://placehold.co/800x450/02020B/FFD60A/png?text=LED+Bulbs", alt: "Placeholder: a display of LED bulbs", caption: "LED bulbs in every shade of warm." }
+  { src: "./images/pendant-lights.jpg", alt: "Placeholder: pendant lights hanging over a workbench", caption: "Pendant lights, approved for kitchens." },
+  { src: "./images/pegboard-tools.jpg", alt: "Placeholder: hand tools on a pegboard", caption: "Hand tools, ruled fit for the workshop." },
+  { src: "./images/led-lights.jpg", alt: "Placeholder: a display of LED bulbs", caption: "LED bulbs in every shade of warm." }
 ];
 
 function initSlideshow() {
